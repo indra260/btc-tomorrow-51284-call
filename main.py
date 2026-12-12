@@ -1,26 +1,33 @@
-"""BTC Tomorrow: The Sharpest One-Line Call.
+#!/usr/bin/env python3
+"""Sharpest one-line BTC call: emit the judged sentence, nothing else.
 
-Writes one exact BTC/USD close call for tomorrow, with the single
-catalyst behind it, to /output/entry.txt. The sentence was chosen by
-duelling fourteen candidates against the judge brief; see DUEL.md.
+The call is anchored to the tape the strategist actually faces: spot
+near $47,963 after a 2.7% rebound, $238M of spot-ETF outflows over
+the prior two sessions, and $46,492 as the weekly-close line that
+decides whether the nine-week losing streak snaps. The sentence
+stakes the close five dollars under that line: the rebound fails
+exactly where it had to hold, and the flows figure says why.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = (
-    "BTC closes tomorrow up at $51,284 as $438M of net spot-ETF "
-    "inflows reclaim $50,000 and squeeze shorts above it."
+CALL = (
+    "BTC closes tomorrow down at $46,487 as $238M of spot-ETF "
+    "outflows pull it back below the $46,492 weekly-close line."
 )
+LIMIT = 160
 
 
-def main() -> None:
-    # Gate self-check: the sealed scorer accepts 1-160 UTF-8 characters.
-    assert 1 <= len(ENTRY) <= 160, len(ENTRY)
-    assert ENTRY.strip() == ENTRY and ENTRY.endswith(".")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(ENTRY)
+def emit() -> Path:
+    if not 1 <= len(CALL) <= LIMIT:
+        raise ValueError(f"call is {len(CALL)} characters, gate is 1-{LIMIT}")
+    if CALL.count(".") != 1 or not CALL.endswith("."):
+        raise ValueError("call must be exactly one sentence")
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(CALL, encoding="utf-8")
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    emit()
